@@ -34,11 +34,6 @@ auto-discovery mechanism — some are own tools, several are third-party
 - **mats** — `Mat`: shader material node (matcap/PBR layers over one uber-shader),
   with per-surface override (`surface_idx`) for multi-material meshes. Also ships
   standalone derivative shaders: POM, triplanar PBR, dissolve, outline, SSAO post.
-- **ecs** — archetype-table ECS: a GDExtension binding (`EcsWorld`/`EcsView`) over
-  a native C core, plus a thin GDScript layer (`EcsEntity`/`EcsComponent`/`EcsSystem`,
-  behind the autoload `Ecs`) — bulk per-table iteration instead of SceneTree-group
-  scans. Own `README.md` inside the tool folder. Ships Linux and Windows x86_64 (debug AND
-  release); macOS not built (needs Apple's SDK to cross-build).
 - **ezdialogue** — `DialogueSystem`: plays a `DialogueGraph` resource
   (`start()`/`advance()`/`choose()`, `line`/`choices` signals, branches and
   quests via `DialogueNode`/`DialogueChoice`).
