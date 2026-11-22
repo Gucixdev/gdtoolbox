@@ -42,8 +42,8 @@ func _poll() -> void:
 	for d in _dialogs:
 		if not is_instance_valid(d):
 			continue
-		var id := d.get_instance_id()
-		var shown := d.visible
+		var id: int = d.get_instance_id()
+		var shown: bool = d.visible
 		if shown and not _was_visible.get(id, false):
 			_hook_search(d)
 			_regroup.call_deferred(d)
