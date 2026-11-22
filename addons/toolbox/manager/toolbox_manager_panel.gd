@@ -1,61 +1,98 @@
 @tool
 extends EditorDock
 
-# Dock z listą wszystkich toolów wykrytych przez toolbox/plugin.gd w tools/ —
-# jeden checkbox na tool. Lista jest odświeżana przez wołający kod (plugin.gd)
-# po każdym rescanie (nowy/usunięty folder) i po każdym toggle.
+# Dock with the tree of every tool toolbox/plugin.gd found under tools/. The tree
+# follows the folders: groups hold tools, tools may hold child tools. One checkbox
+# per entry; an entry whose parent is off stays listed but greyed out.
+# plugin.gd rebuilds the tree through refresh() after every rescan and toggle.
 #
 # extends EditorDock (nie PanelContainer/add_control_to_dock) celowo — tylko
 # prawdziwe EditorDock node'y mają działające .close()/.open(), więc tylko
-# one łapią się w toolbox/plugin.gd::_collect_closable_docks() i reagują na
-# strzałki collapse z dock_collapse/. Control dodany przez add_control_to_dock()
-# ląduje w anonimowym wrapperze ("@...") którego nie da się zwinąć (patrz
-# komentarz przy _collect_closable_docks w plugin.gd).
+# one reagują na strzałki collapse z dock_collapse/.
 
-signal tool_toggled(tool_name: String, enabled: bool)
+signal tool_toggled(key: String, enabled: bool)
+## Empty string = reload everything; a group key reloads everything below it.
+signal reload_requested(key: String)
 
-var _list: VBoxContainer
+const GREYED := Color(1, 1, 1, 0.4)
+
+var _tree: Tree
+
+## Collapsed state per key, survives the rebuilds.
+var _collapsed: Dictionary = {}
 
 func _init() -> void:
 	name = "Toolbox"
 	title = "Toolbox"
 	closable = true
 	# Bez tego dock ląduje z default_slot=-1 (DOCK_SLOT_NONE) i nie wpada w żaden
-	# z kontenerów DockVSplit* skanowanych przez dock_collapse — strzałki go
-	# ignorują. InstanceDock (który już się łapie) ma ten sam slot ustawiony
-	# w swojej .tscn (default_slot=3).
+	# z kontenerów DockVSplit* skanowanych przez dock_collapse — strzałki go ignorują.
 	default_slot = EditorDock.DOCK_SLOT_LEFT_BR
 	custom_minimum_size = Vector2(200, 0)
 
 	var root := VBoxContainer.new()
 	add_child(root)
 
-	var title_label := Label.new()
-	title_label.text = "Toolbox — aktywne narzędzia"
-	root.add_child(title_label)
+	var reload_btn := Button.new()
+	reload_btn.text = "⟳ Reload"
+	reload_btn.tooltip_text = "Reload the selected tool or group (nothing selected: all) without restarting the editor"
+	reload_btn.pressed.connect(_on_reload_pressed)
+	root.add_child(reload_btn)
 	root.add_child(HSeparator.new())
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(scroll)
+	_tree = Tree.new()
+	_tree.hide_root = true
+	_tree.columns = 1
+	_tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tree.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tree.item_edited.connect(_on_item_edited)
+	_tree.item_collapsed.connect(_on_item_collapsed)
+	root.add_child(_tree)
 
-	_list = VBoxContainer.new()
-	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_list)
+## tools and groups: key -> { title, parent, enabled, effective }, where parent is
+## the key of the entry above or "" for the top level.
+func refresh(tools: Dictionary, groups: Dictionary = {}) -> void:
+	_tree.clear()
+	var root := _tree.create_item()
+	var items := {"": root}
 
-func refresh(tools: Dictionary) -> void:
-	for c in _list.get_children():
-		c.queue_free()
+	# "a" sorts before "a/b", so a parent always exists when its children come.
+	var keys: Array = tools.keys() + groups.keys()
+	keys.sort()
+	for key: String in keys:
+		var info: Dictionary = tools[key] if tools.has(key) else groups[key]
+		var parent_item: TreeItem = items.get(info.get("parent", ""), root)
+		var item := _tree.create_item(parent_item)
+		item.set_cell_mode(0, TreeItem.CELL_MODE_CHECK)
+		item.set_editable(0, true)
+		item.set_text(0, info.get("title", key.get_file()))
+		item.set_tooltip_text(0, key)
+		item.set_checked(0, info.get("enabled", true))
+		item.set_metadata(0, key)
+		if not info.get("effective", true):
+			item.set_custom_color(0, GREYED)
+		items[key] = item
 
-	var names := tools.keys()
-	names.sort()
-	for tool_name in names:
-		var info: Dictionary = tools[tool_name]
-		var cb := CheckBox.new()
-		cb.text = "%s (%s)" % [info.get("display_name", tool_name), tool_name]
-		cb.button_pressed = info.get("instance") != null
-		cb.toggled.connect(_on_checkbox_toggled.bind(tool_name))
-		_list.add_child(cb)
+	# Collapse after the children exist, an item without children ignores it.
+	for key: String in items:
+		if key != "" and _collapsed.get(key, false):
+			items[key].collapsed = true
 
-func _on_checkbox_toggled(pressed: bool, tool_name: String) -> void:
-	tool_toggled.emit(tool_name, pressed)
+func _on_reload_pressed() -> void:
+	var item := _tree.get_selected()
+	var meta: Variant = item.get_metadata(0) if item else null
+	reload_requested.emit(meta if meta is String else "")
+
+func _on_item_edited() -> void:
+	var item := _tree.get_edited()
+	if item == null:
+		return
+	var meta: Variant = item.get_metadata(0)
+	if not (meta is String):
+		return
+	tool_toggled.emit(meta, item.is_checked(0))
+
+func _on_item_collapsed(item: TreeItem) -> void:
+	var meta: Variant = item.get_metadata(0)
+	if meta is String:
+		_collapsed[meta] = item.collapsed
