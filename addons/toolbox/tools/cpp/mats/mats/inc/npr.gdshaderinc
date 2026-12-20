@@ -2,7 +2,7 @@
 #ifndef EZ_NPR_INC
 #define EZ_NPR_INC
 
-#include "res://addons/toolbox/tools/extra_nodes/mats/inc/common.gdshaderinc"
+#include "res://addons/toolbox/tools/own/extra_nodes/mats/inc/common.gdshaderinc"
 
 group_uniforms specular;
 uniform int specular_mode = 0;                      // 0 off, 1 Blinn-Phong, 2 Phong

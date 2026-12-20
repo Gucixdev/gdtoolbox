@@ -3,7 +3,7 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_disabled;
 
-#include "res://addons/toolbox/tools/extra_nodes/mats/inc/common.gdshaderinc"
+#include "res://addons/toolbox/tools/own/extra_nodes/mats/inc/common.gdshaderinc"
 
 uniform vec4 albedo_color : source_color = vec4(0.8);
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap, repeat_enable, hint_default_white;

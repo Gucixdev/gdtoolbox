@@ -4,8 +4,8 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back;
 
-#include "res://addons/toolbox/tools/extra_nodes/mats/inc/common.gdshaderinc"
-#include "res://addons/toolbox/tools/extra_nodes/mats/inc/mapping.gdshaderinc"
+#include "res://addons/toolbox/tools/own/extra_nodes/mats/inc/common.gdshaderinc"
+#include "res://addons/toolbox/tools/own/extra_nodes/mats/inc/mapping.gdshaderinc"
 
 group_uniforms side_layer;
 uniform sampler2D side_albedo : source_color, filter_linear_mipmap, repeat_enable, hint_default_white;

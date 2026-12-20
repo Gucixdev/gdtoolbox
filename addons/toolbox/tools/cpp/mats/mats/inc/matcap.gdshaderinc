@@ -3,7 +3,7 @@
 #ifndef EZ_MATCAP_INC
 #define EZ_MATCAP_INC
 
-#include "res://addons/toolbox/tools/extra_nodes/mats/inc/common.gdshaderinc"
+#include "res://addons/toolbox/tools/own/extra_nodes/mats/inc/common.gdshaderinc"
 
 group_uniforms matcap;
 uniform bool matcap_enabled = false;

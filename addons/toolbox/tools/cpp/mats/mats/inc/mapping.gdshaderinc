@@ -7,7 +7,7 @@
 #ifndef EZ_MAPPING_INC
 #define EZ_MAPPING_INC
 
-#include "res://addons/toolbox/tools/extra_nodes/mats/inc/common.gdshaderinc"
+#include "res://addons/toolbox/tools/own/extra_nodes/mats/inc/common.gdshaderinc"
 
 group_uniforms mapping;
 uniform int mapping_mode : hint_range(0, 2) = 0;               // 0 UV, 1 triplanar (world space), 2 triplanar (object space)

@@ -5,11 +5,11 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back;
 
-#include "res://addons/toolbox/tools/extra_nodes/mats/inc/common.gdshaderinc"
-#include "res://addons/toolbox/tools/extra_nodes/mats/inc/mapping.gdshaderinc"
-#include "res://addons/toolbox/tools/extra_nodes/mats/inc/normal.gdshaderinc"
-#include "res://addons/toolbox/tools/extra_nodes/mats/inc/parallax.gdshaderinc"
-#include "res://addons/toolbox/tools/extra_nodes/mats/inc/occlusion.gdshaderinc"
+#include "res://addons/toolbox/tools/own/extra_nodes/mats/inc/common.gdshaderinc"
+#include "res://addons/toolbox/tools/own/extra_nodes/mats/inc/mapping.gdshaderinc"
+#include "res://addons/toolbox/tools/own/extra_nodes/mats/inc/normal.gdshaderinc"
+#include "res://addons/toolbox/tools/own/extra_nodes/mats/inc/parallax.gdshaderinc"
+#include "res://addons/toolbox/tools/own/extra_nodes/mats/inc/occlusion.gdshaderinc"
 
 group_uniforms surface;
 uniform vec4 albedo_color : source_color = vec4(1.0);

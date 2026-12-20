@@ -2,7 +2,7 @@
 class_name Mat
 extends Node
 
-const _SHADER_PATH := "res://addons/toolbox/tools/extra_nodes/mats/mat.gdshader"
+const _SHADER_PATH := "res://addons/toolbox/tools/own/extra_nodes/mats/mat.gdshader"
 
 const _PBR_EXTRA: Array[StringName] = [
 	&"pom_min_steps", &"pom_refine", &"pom_ref_plane", &"pom_invert", &"pom_fade_start", &"pom_fade_end", &"pom_clip_edges",

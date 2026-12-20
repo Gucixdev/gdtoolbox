@@ -31,8 +31,8 @@ picks the one surface that node drives instead of blanking the rest.
 Including a module in your own shader:
 ```glsl
 shader_type spatial;
-#include "res://addons/toolbox/tools/extra_nodes/mats/inc/mapping.gdshaderinc"
-#include "res://addons/toolbox/tools/extra_nodes/mats/inc/parallax.gdshaderinc"
+#include "res://addons/toolbox/tools/own/extra_nodes/mats/inc/mapping.gdshaderinc"
+#include "res://addons/toolbox/tools/own/extra_nodes/mats/inc/parallax.gdshaderinc"
 void fragment() {
     vec2 uv = ez_map_uv(UV);
     PomResult pom = pom_apply(uv, pom_view_tangent(VIEW, TANGENT, BINORMAL, NORMAL), length(VERTEX), pom_refine);

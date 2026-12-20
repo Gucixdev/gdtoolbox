@@ -28,8 +28,9 @@ in Project Settings → Plugins.
 - **dock_collapse** (bundled, see below) also hides/shows the Toolbox dock
   itself along with the rest of the editor's side docks.
 
-Layout: `tools/editor/` holds tools that change the editor, `tools/extra_nodes/` holds
-nodes and resources you use in games, `tools/dev-console/` is a runtime console.
+Layout of `tools/`: `own/` is what I wrote (`own/editor/` changes the editor, `own/extra_nodes/` holds nodes and
+resources you use in games), `community/` is what others wrote and keeps its own licence, and `cpp/` is my C++ layer.
+A tool is addressed by its path below `tools/`, for example `own/editor/dock_collapse`.
 
 Ships with a bunch of tools pre-installed as a working demo of the
 auto-discovery mechanism — some are own tools, several are third-party
@@ -83,7 +84,7 @@ sits next to the code (`LICENSE` in the tool folder).
 - **script-ide** by Marius Hanl
   ([Maran23/script-ide](https://github.com/Maran23/script-ide)) — transforms the Script UI
   into an IDE-like tabbed interface with an improved Outline.
-  ([`LICENSE`](addons/toolbox/tools/editor/script-ide/LICENSE))
+  ([`LICENSE`](addons/toolbox/tools/community/editor/script-ide/LICENSE))
 - **dev-console** by cherttov
   ([godot-dev-console](https://github.com/cherttov/godot-dev-console)) — in-game developer
   console to run/output in-game commands.
@@ -91,15 +92,15 @@ sits next to the code (`LICENSE` in the tool folder).
 - **InstanceDock** by KoBeWi
   ([Godot-Instance-Dock](https://github.com/KoBeWi/Godot-Instance-Dock)) — dedicated
   dock to keep scenes close at hand for instancing.
-  ([`LICENSE`](addons/toolbox/tools/editor/InstanceDock/LICENSE))
+  ([`LICENSE`](addons/toolbox/tools/community/editor/InstanceDock/LICENSE))
 - **inspector_tabs** by PiCode9560
   ([Godot-Inspector-Tabs](https://github.com/PiCode9560/Godot-Inspector-Tabs)) — splits
   the Inspector's property classes into their own tabs.
-  ([`LICENSE`](addons/toolbox/tools/editor/inspector_tabs/LICENSE))
+  ([`LICENSE`](addons/toolbox/tools/community/editor/inspector_tabs/LICENSE))
 - **Extra Controls** by Don Tnowe
   ([godot-extra-controls](https://github.com/don-tnowe/godot-extra-controls)) — the
   container and control helpers in `ezui/utils/`.
-  ([`LICENSE.tnowe-extra-controls`](addons/toolbox/tools/extra_nodes/ezui/utils/LICENSE.tnowe-extra-controls))
+  ([`LICENSE.tnowe-extra-controls`](addons/toolbox/tools/own/extra_nodes/ezui/utils/LICENSE.tnowe-extra-controls))
 
 ## License
 
