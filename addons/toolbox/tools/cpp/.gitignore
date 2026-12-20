@@ -1,0 +1,7 @@
+bin/
+*.os
+*.o
+*.obj
+.sconsign*.dblite
+.sconf_temp/
+build.log

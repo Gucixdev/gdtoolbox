@@ -1,0 +1,23 @@
+#!/usr/bin/env python
+# Builds libflecs: flecs (amalgamated flecs.c/flecs.h vendored in third_party/) as a Godot class `FlecsWorld`.
+#
+#   GODOT_CPP=/path/to/godot-cpp scons platform=linux target=template_debug
+import os
+
+godot_cpp = os.environ.get("GODOT_CPP", "")
+if not os.path.isfile(os.path.join(godot_cpp, "SConstruct")):
+    raise SystemExit("set GODOT_CPP to a godot-cpp checkout (the folder with its SConstruct)")
+
+env = SConscript(os.path.join(godot_cpp, "SConstruct"), {"api_version": "4.7"})
+env.Append(CPPPATH=[".", "third_party"])
+
+# flecs is C: build it with the C compiler, as position independent code for the shared library.
+cenv = env.Clone()
+cenv.Append(CFLAGS=["-std=gnu99", "-fPIC", "-w"], CPPDEFINES=["flecs_EXPORTS"])
+flecs_obj = cenv.SharedObject("third_party/flecs.c")
+
+library = env.SharedLibrary(
+    "bin/libflecs{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
+    source=["register_types.cpp", "flecs_world.cpp", flecs_obj],
+)
+Default(library)

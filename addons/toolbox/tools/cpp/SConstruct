@@ -1,0 +1,38 @@
+#!/usr/bin/env python
+# Builds libtoolbox: the C++ half of gdtoolbox (state machines, buffers, checkpoints, jumps, hitboxes, templates).
+#
+#   GODOT_CPP=/path/to/godot-cpp scons platform=linux target=template_debug
+#   GODOT_CPP=/path/to/godot-cpp scons platform=linux target=template_release
+#   GODOT_CPP=... scons platform=windows use_mingw=yes target=template_release
+#
+# godot-cpp is not vendored. Any checkout with api 4.7 support works (see README.md).
+import os
+
+godot_cpp = os.environ.get("GODOT_CPP", "")
+if not os.path.isfile(os.path.join(godot_cpp, "SConstruct")):
+    raise SystemExit("set GODOT_CPP to a godot-cpp checkout (the folder with its SConstruct)")
+
+env = SConscript(os.path.join(godot_cpp, "SConstruct"), {"api_version": "4.7"})
+env.Append(CPPPATH=["."])
+
+library = env.SharedLibrary(
+    "bin/libtoolbox{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
+    source=[
+        "register_types.cpp",
+        "fsm.cpp",
+        "hfsm.cpp",
+        "input_buffer.cpp",
+        "frame_buffer.cpp",
+        "checkpoint.cpp",
+        "jump.cpp",
+        "lod.cpp",
+        "smarthitboxes/hurtbox.cpp",
+        "smarthitboxes/hitbox.cpp",
+        "smarthitboxes/hitbox_frames.cpp",
+        "templates/movers.cpp",
+        "templates/turnbased.cpp",
+        "templates/cardgame.cpp",
+        "templates/rts.cpp",
+    ],
+)
+Default(library)
