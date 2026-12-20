@@ -1,108 +1,93 @@
 # gdtoolbox
 
-Auto-loading plugin loader for the Godot 4.7 editor. Drop a sub-plugin folder
-into `addons/toolbox/tools/` and it's picked up automatically — no manual
-`project.godot` editing, no per-plugin enable dance. A "Toolbox" manager dock
-shows every discovered tool with a per-tool enable/disable toggle.
+A plugin loader for the Godot 4.7 editor, and a set of tools that come with it. Drop a tool
+folder into `addons/toolbox/tools/` and it is found and loaded: no editing of `project.godot`,
+no enabling plugin by plugin. A **Toolbox** dock lists every tool with a switch.
 
-Drop the `addons/` folder into your project's `res://` and enable **toolbox**
-in Project Settings → Plugins.
+## Install
+
+1. Copy the `addons/` folder into your project's `res://`.
+2. Project Settings → Plugins → enable **toolbox**.
+3. Open the **Toolbox** dock (bottom right by default) and switch on the tools you want.
+
+The C++ layer in `tools/cpp/` is a GDExtension and has to be built first; see its README.
+Everything else is plain GDScript.
 
 ## How it works
 
-- `addons/toolbox/plugin.gd` scans `addons/toolbox/tools/` every few seconds. A
-  folder with a `plugin.cfg` is a tool and gets loaded; a folder without one is a
-  group that only holds tools. Both nest as deep as you like, and a tool may hold
-  child tools. A tool is named by its path below `tools/` (`editor/dock_collapse`).
-- An entry runs only while it and everything above it is enabled. Switching a group
-  off stops everything inside it without touching the flags of the tools themselves.
-  The flags live in `addons/toolbox/tools_config.cfg` (`[tools]` and `[groups]`).
-- The **Toolbox** dock (bottom-right by default) shows the same tree with a checkbox
-  per entry; entries under a disabled parent are greyed out. Reload works on one
-  tool or on a whole group.
-- A tool whose files change on disk is reloaded in place, no editor restart.
-- **external_nodes** (bundled) puts every class that comes from an addon under one
-  **External** entry of the Create New Node dialog, instead of scattering them under
-  Node2D, Node3D, Control. It edits the editor's own dialog from outside, so it is the
-  tool to switch off first if a Godot update changes that dialog.
-- **dock_collapse** (bundled, see below) also hides/shows the Toolbox dock
-  itself along with the rest of the editor's side docks.
+- `addons/toolbox/plugin.gd` scans `addons/toolbox/tools/` every few seconds. A folder with a
+  `plugin.cfg` is a tool and is loaded. A folder without one is a group that only holds tools.
+  Both nest as deep as you like.
+- A tool is named by its path below `tools/`, for example `own/editor/dock_collapse`.
+- A tool runs only while it and every group above it is on. Switching a group off stops
+  everything inside it and leaves the tools' own switches alone. The switches are saved in
+  `addons/toolbox/tools_config.cfg` (`[tools]` and `[groups]`).
+- A tool whose files change on disk is reloaded in place, with no editor restart. The dock can
+  reload one tool or a whole group.
 
-Layout of `tools/`: `own/` is what I wrote (`own/editor/` changes the editor, `own/extra_nodes/` holds nodes and
-resources you use in games), `community/` is what others wrote and keeps its own licence, and `cpp/` is my C++ layer.
-A tool is addressed by its path below `tools/`, for example `own/editor/dock_collapse`.
+## Layout of `tools/`
 
-Ships with a bunch of tools pre-installed as a working demo of the
-auto-discovery mechanism — some are own tools, several are third-party
-(full credit below, each keeps its own license file where it shipped with one).
+```
+tools/
+  own/          what I wrote
+    editor/       changes the editor
+    extra_nodes/  nodes and resources you use in games
+  community/    what others wrote, with their own licence
+    editor/
+  cpp/          my C++ layer, one GDExtension
+```
 
-## Bundled tools
+Every tool has its own README with the details. Start there.
 
-### Own tools
+### own/editor
 
-- **dock_collapse** — collapse/expand arrows for the editor's left/right side
-  docks (Godot 4.7 `EditorDock`), including the Toolbox dock itself.
-- **ezanim** — `AnimPlayer`: one node for fades, pops, slides, wiggles
-  (replaces the old separate `EzAnim`/`EzAnimPlayer`/`UIAnim`).
-- **mats** — `Mat`: shader material node (matcap/PBR layers over one uber-shader),
-  with per-surface override (`surface_idx`) for multi-material meshes. Also ships
-  standalone derivative shaders: POM, triplanar PBR, dissolve, outline, SSAO post.
-- **ezdialogue** — `DialogueSystem`: plays a `DialogueGraph` resource
-  (`start()`/`advance()`/`choose()`, `line`/`choices` signals, branches and
-  quests via `DialogueNode`/`DialogueChoice`).
-- **ezsave** — `SaveSystem`: Skyrim/Witcher-style saves (manual/quick/rotating
-  autosave, continue, thumbnails, `.bak`) behind the autoload `Saves` — track
-  a node via group `"save"` + Inspector metadata `save_props`, or
-  `Saves.track($Node, ["position", "hp"])` from code.
-- **ezui** — `Control3D` puts any `Control` (a `ProgressBar`, a `Label`, a
-  whole HUD) into 3D space via an internal `SubViewport` billboarded onto a
-  `Sprite3D` — replaces the old separate `EzHealthBar3D`/`ProgressBar3D`
-  (for a flat panel/button/bar, just use the built-in `Panel`/`Button`/
-  `ProgressBar` directly — `Ez9*` is gone). `UIDynamics` is one-node spring
-  physics for UI (hover/press/focus/appear react on their own, pure
-  GDScript, no Tweens to hand-wire). `EzUI` is a plain marker node for a UI
-  subtree's root. Also still here: **EzParallaxBg** (generic parallax for
-  2D or 3D — point an `EzParallaxLayerEntry` at each child's `NodePath` with
-  a `shift` float, 0=static/background to 1=moves with the camera 1:1),
-  **EzEquipment** (named equipment slots over arbitrary `Resource` items),
-  **EzInventory** (generic scroll-to-select hotbar, slot count scales with
-  `backpack_level`), and a radial menu (`radial/RadialMenu.gd`).
-- **godot_mcp_server** — WebSocket bridge exposing the editor (scene tree,
-  properties, project settings, console/errors, running scenes) to an MCP
-  client, with a locally-generated auth secret per session.
-- **plugin-sync** — syncs a GDScript linter plugin in from a source project.
-- **mesh_inspector** — surface, vertex and triangle counts plus local and world
-  bounding box size/volume at the top of the Inspector for a `MeshInstance3D` or a
-  `Mesh` resource. Counts come from the surface arrays (cheap on big meshes); the
-  logic is in `mesh_stats.gd` with tests in `tests/`.
+| Tool | What it does |
+|---|---|
+| [better_filesystem](addons/toolbox/tools/own/editor/better_filesystem/README.md) | A file browser in the bottom panel that replaces the FileSystem dock: fuzzy filter, favorites, saved views, thumbnails, "Used by". |
+| [devbots](addons/toolbox/tools/own/editor/devbots/README.md) | Test bots for a game: walk, jump, map reachability, random soak test, camera tour. One report, same seed same result. |
+| [dock_collapse](addons/toolbox/tools/own/editor/dock_collapse/README.md) | Arrows at the viewport edges that close and open the side docks. |
+| [external_nodes](addons/toolbox/tools/own/editor/external_nodes/README.md) | Groups every addon class under one **External** entry of *Create New Node*. |
+| [scene_preprocess](addons/toolbox/tools/own/editor/scene_preprocess/README.md) | Checks and bakes before F5/F6 and before a scene starts. Also runs from the shell, for CI. |
 
-### Third-party tools (bundled with their MIT licenses and original authors)
+### own/extra_nodes
 
-Each of these is MIT licensed; the license text with the author's copyright line
-sits next to the code (`LICENSE` in the tool folder).
+| Tool | What it does |
+|---|---|
+| [ezanim](addons/toolbox/tools/own/extra_nodes/ezanim/README.md) | `AnimPlayer`: fades, pops, slides, wiggles and sequences in one node. |
+| [ezsave](addons/toolbox/tools/own/extra_nodes/ezsave/README.md) | `Saves` autoload: manual slots, quicksave, rotating autosave, Continue, thumbnails. |
+| [ezui](addons/toolbox/tools/own/extra_nodes/ezui/README.md) | Spring-physics UI (`UIDynamics`), `Control3D`, radial menu, inventory, parallax, containers. |
+| [mats](addons/toolbox/tools/own/extra_nodes/mats/README.md) | One material node with layers on a modular shader: matcap, PBR, parallax, triplanar, noise. |
+| [scatter](addons/toolbox/tools/own/extra_nodes/scatter/README.md) | `ScatterArea`: fills an area with grass, rocks or any model as MultiMeshes. |
+| [spring](addons/toolbox/tools/own/extra_nodes/spring/README.md) | Exact spring-damper animation, stable at any frame time. |
 
-- **script-ide** by Marius Hanl
-  ([Maran23/script-ide](https://github.com/Maran23/script-ide)) — transforms the Script UI
-  into an IDE-like tabbed interface with an improved Outline.
-  ([`LICENSE`](addons/toolbox/tools/community/editor/script-ide/LICENSE))
-- **dev-console** by cherttov
-  ([godot-dev-console](https://github.com/cherttov/godot-dev-console)) — in-game developer
-  console to run/output in-game commands.
-  ([`LICENSE`](addons/toolbox/tools/dev-console/LICENSE))
-- **InstanceDock** by KoBeWi
-  ([Godot-Instance-Dock](https://github.com/KoBeWi/Godot-Instance-Dock)) — dedicated
-  dock to keep scenes close at hand for instancing.
-  ([`LICENSE`](addons/toolbox/tools/community/editor/InstanceDock/LICENSE))
-- **inspector_tabs** by PiCode9560
-  ([Godot-Inspector-Tabs](https://github.com/PiCode9560/Godot-Inspector-Tabs)) — splits
-  the Inspector's property classes into their own tabs.
-  ([`LICENSE`](addons/toolbox/tools/community/editor/inspector_tabs/LICENSE))
-- **Extra Controls** by Don Tnowe
-  ([godot-extra-controls](https://github.com/don-tnowe/godot-extra-controls)) — the
-  container and control helpers in `ezui/utils/`.
-  ([`LICENSE.tnowe-extra-controls`](addons/toolbox/tools/own/extra_nodes/ezui/utils/LICENSE.tnowe-extra-controls))
+### community
 
-## License
+| Tool | By | Licence file |
+|---|---|---|
+| [script-ide](addons/toolbox/tools/community/editor/script-ide/README.md): the Script editor as an IDE with an outline | Marius Hanl, [Maran23/script-ide](https://github.com/Maran23/script-ide) | yes |
+| [InstanceDock](addons/toolbox/tools/community/editor/InstanceDock/README.md): a dock of scenes to instance | KoBeWi, [Godot-Instance-Dock](https://github.com/KoBeWi/Godot-Instance-Dock) | yes |
+| [inspector_tabs](addons/toolbox/tools/community/editor/inspector_tabs/README.md): the Inspector split into tabs | PiCode, [Godot-Inspector-Tabs](https://github.com/PiCode9560/Godot-Inspector-Tabs) | yes |
+| [godot_mcp_server](addons/toolbox/tools/community/editor/godot_mcp_server/README.md): editor side of an MCP bridge | `godot-mcp-enhanced` | no |
+| [mesh_inspector](addons/toolbox/tools/community/editor/mesh_inspector/README.md): mesh statistics in the Inspector | `@Gamehooe` | no |
+| [plugin-sync](addons/toolbox/tools/community/editor/plugin-sync/README.md): runs a project's sync script | unknown | no |
 
-MIT (see `LICENSE`). The bundled third-party tools above are MIT too and keep
-their own copyright notices in their folders.
+### cpp
+
+`tools/cpp/` holds the hot and generic parts as one GDExtension (`toolbox.gdextension`): state
+machines, input and frame buffers, checkpoints, jump feel, hitboxes, movers, turn-based and card
+game templates, and bindings for `entt` and `flecs`. See
+[`tools/cpp/README.md`](addons/toolbox/tools/cpp/README.md) for the classes and the build, and
+`docs/` for the design notes. `ROADMAP.md` lists what is next.
+
+## Add your own tool
+
+Make a folder under `own/` (or `community/`) with a `plugin.cfg` and a `plugin.gd`, the same as
+any Godot editor plugin. Within a few seconds it shows up in the dock. Put a README next to it.
+
+## Licence
+
+The toolbox and my own code under `own/` and `cpp/` are MIT, see `LICENSE`. These keep their own
+licence files: `script-ide`, `InstanceDock`, `inspector_tabs`, the Extra Controls in
+`own/extra_nodes/ezui/utils/`, and the vendored `entt`, `flecs` and `dev-console` in `cpp/`.
+The three community tools marked "no" above came without a licence file, and
+`CollapsibleContainer` in `ezui` has none here either: check their origin before you reuse them.
